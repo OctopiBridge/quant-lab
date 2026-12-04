@@ -27,7 +27,7 @@ Early stage. Working so far:
 ## Setup
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/OctopiBridge/quant-lab.git
 cd quant-lab
 python -m venv .venv
 source .venv/bin/activate
