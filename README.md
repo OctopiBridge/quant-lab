@@ -10,11 +10,14 @@ Early stage. Working so far:
 - Compute returns, daily volatility, and annualized volatility
 - Baseline strategy: 20/50-day moving-average crossover, compared with buy-and-hold
 - Signals are shifted one day to avoid lookahead bias
+- **Risk metrics:** Sharpe ratio and Max Drawdown
+- **Modular structure:** Refactored into reusable `data`, `strategy`, and `metrics` modules
+
 
 ## Roadmap
 
-- [ ] Risk metrics: Sharpe ratio, max drawdown
-- [ ] Proper project structure (data, strategy, metrics modules)
+- [x] Risk metrics: Sharpe ratio, max drawdown
+- [x] Proper project structure (data, strategy, metrics modules)
 - [ ] Transaction costs and slippage
 - [ ] Out-of-sample testing to check for overfitting
 - [ ] Pairs trading with a Kalman filter
@@ -29,15 +32,17 @@ cd quant-lab
 python -m venv .venv
 source .venv/bin/activate
 pip install pandas numpy matplotlib yfinance
-mkdir data
 ```
 
 ## Usage
 
+First, download the data (this automatically creates the data/ folder):
 ```bash
-python get_data.py    # downloads SPY prices to data/spy.csv
-python explore.py     # return and volatility stats, price chart
-python strategy.py    # moving-average strategy vs buy-and-hold
+python -c "from src.data import download_data; download_data()"
+```
+Then, run the backtest engine:
+```bash
+python run_backtest.py
 ```
 
 ## Notes
