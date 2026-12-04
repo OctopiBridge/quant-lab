@@ -1,1 +1,9 @@
+# Python compiled files
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# Data files (as you noted in your README)
 data/
