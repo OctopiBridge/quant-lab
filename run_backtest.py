@@ -3,52 +3,52 @@ from src.data import load_data
 from src.strategy import moving_average_crossover
 from src.metrics import sharpe_ratio, max_drawdown
 
-def print_metrics(name, returns, equity_curve):
-    """Helper function to calculate and print metrics cleanly."""
-    sharpe = sharpe_ratio(returns)
-    mdd = max_drawdown(equity_curve)
-    print(f"\n--- {name} ---")
-    print(f"Final Value:  ${equity_curve.iloc[-1]:.2f}")
-    print(f"Sharpe Ratio: {sharpe:.2f}")
-    print(f"Max Drawdown: {mdd:.2%}")
-
 def main():
-    # 1. Load data
     print("Loading data...")
     df = load_data("data/spy.csv")
     
-    # 2. Run strategy (NO COSTS)
-    print("Running backtest with NO costs...")
-    df_free = moving_average_crossover(df, short_window=20, long_window=50, cost=0.0)
+    # 1. Split the data into Train (In-Sample) and Test (Out-of-Sample)
+    # We use string slicing on the datetime index. 
+    train_data = df.loc["2019":"2022"]
+    test_data = df.loc["2023":]
     
-    # 3. Run strategy (WITH COSTS)
-    print("Running backtest with 0.1% costs per trade...")
-    df_real = moving_average_crossover(df, short_window=20, long_window=50, cost=0.001)
+    print("Running In-Sample (Training) Backtest...")
+    df_train = moving_average_crossover(train_data, short_window=20, long_window=50, cost=0.001)
     
-    # Drop NaNs for clean metrics
-    df_free_clean = df_free.dropna()
-    df_real_clean = df_real.dropna()
+    print("Running Out-of-Sample (Testing) Backtest...")
+    df_test = moving_average_crossover(test_data, short_window=20, long_window=50, cost=0.001)
     
-    # 4. Calculate and Print Metrics using our helper function
-    print_metrics("Buy & Hold", df_free_clean["return"], df_free_clean["buy_hold"])
-    print_metrics("MA Crossover (No Costs)", df_free_clean["strategy_return"], df_free_clean["strategy"])
-    print_metrics("MA Crossover (0.1% Costs)", df_real_clean["strategy_return"], df_real_clean["strategy"])
+    # Drop NaNs
+    df_train_clean = df_train.dropna()
+    df_test_clean = df_test.dropna()
     
-    # 5. Plot 1: Strategy vs Buy & Hold (No costs)
-    df_free_clean[["buy_hold", "strategy"]].plot(
-        title="Strategy vs Buy & Hold (No Costs)", 
-        figsize=(10, 5),
-        grid=True
+    # 2. Print Metrics for both periods
+    print_metrics("--- IN-SAMPLE (2019-2022) ---", df_train_clean)
+    print_metrics("--- OUT-OF-SAMPLE (2023-2024) ---", df_test_clean)
+    
+    # 3. Plot the results
+    fig, axes = plt.subplots(1, 2, figsize=(15, 5))
+    
+    df_train_clean[["buy_hold", "strategy"]].plot(
+        ax=axes[0], title="In-Sample (Training)", grid=True
     )
-    plt.show()
+    df_test_clean[["buy_hold", "strategy"]].plot(
+        ax=axes[1], title="Out-of-Sample (Testing)", grid=True
+    )
     
-    # 6. Plot 2: The Impact of Friction (Costs vs No Costs)
-    df_free_clean["strategy"].plot(label="No Costs", linewidth=2)
-    df_real_clean["strategy"].plot(label="0.1% Costs per trade", linewidth=2)
-    plt.title("The Impact of Transaction Costs (Friction)")
-    plt.legend()
-    plt.grid(True)
+    plt.tight_layout()
     plt.show()
+
+def print_metrics(name, df_clean):
+    """Helper function to print metrics for a specific dataframe."""
+    bh_sharpe = sharpe_ratio(df_clean["return"])
+    bh_mdd = max_drawdown(df_clean["buy_hold"])
+    st_sharpe = sharpe_ratio(df_clean["strategy_return"])
+    st_mdd = max_drawdown(df_clean["strategy"])
+    
+    print(f"\n{name}")
+    print(f"Buy & Hold -> Final: ${df_clean['buy_hold'].iloc[-1]:.2f} | Sharpe: {bh_sharpe:.2f} | MDD: {bh_mdd:.2%}")
+    print(f"Strategy   -> Final: ${df_clean['strategy'].iloc[-1]:.2f} | Sharpe: {st_sharpe:.2f} | MDD: {st_mdd:.2%}")
 
 if __name__ == "__main__":
     main()
