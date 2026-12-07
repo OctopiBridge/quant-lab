@@ -19,7 +19,7 @@ Early stage. Working so far:
 - [x] Risk metrics: Sharpe ratio, max drawdown
 - [x] Proper project structure (data, strategy, metrics modules)
 - [x] Transaction costs and slippage
-- [ ] Out-of-sample testing to check for overfitting
+- [x] Out-of-sample testing to check for overfitting
 - [ ] Multi-asset data pipeline (SPY, GLD, TLT, BTC-USD)
 - [ ] Pairs trading with a Kalman filter
 - [ ] Monte Carlo simulation and portfolio optimization
