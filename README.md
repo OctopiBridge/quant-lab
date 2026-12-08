@@ -2,6 +2,18 @@
 
 A small research project where I'm building a backtesting engine from scratch in Python, to learn quantitative finance by implementing the core pieces myself.
 
+## Project Structure
+
+quant-lab/
+├── data/            # Local CSV files (not committed)
+├── src/             # Core engine modules
+│   ├── data.py      # Downloading and loading time-series data
+│   ├── strategy.py  # Signal logic and friction calculations
+│   └── metrics.py   # Risk metrics (Sharpe, Max Drawdown)
+├── run_backtest.py  # Main entry point to run the pipeline
+├── requirements.txt # Python dependencies
+└── README.md 
+
 ## Current status
 
 Early stage. Working so far:
