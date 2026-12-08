@@ -7,26 +7,32 @@ def main():
     print("Loading data...")
     df = load_data("data/spy.csv")
     
-    # 1. Split the data into Train (In-Sample) and Test (Out-of-Sample)
+    # Split the data into Train (In-Sample) and Test (Out-of-Sample)
     # We use string slicing on the datetime index. 
     train_data = df.loc["2019":"2022"]
-    test_data = df.loc["2023":]
+    test_data = df.loc["2023":"2024"]
     
     print("Running In-Sample (Training) Backtest...")
     df_train = moving_average_crossover(train_data, short_window=20, long_window=50, cost=0.001)
     
     print("Running Out-of-Sample (Testing) Backtest...")
     df_test = moving_average_crossover(test_data, short_window=20, long_window=50, cost=0.001)
-    
+
+    def rebase(df_clean):
+        df_clean = df_clean.copy() 
+        for col in ["buy_hold", "strategy"]:
+            df_clean[col] = df_clean[col] / df_clean[col].iloc[0]
+        return df_clean
+
     # Drop NaNs
-    df_train_clean = df_train.dropna()
-    df_test_clean = df_test.dropna()
+    df_train_clean = rebase(df_train.dropna())
+    df_test_clean = rebase(df_test.dropna())
     
-    # 2. Print Metrics for both periods
+    # Print Metrics for both periods
     print_metrics("--- IN-SAMPLE (2019-2022) ---", df_train_clean)
     print_metrics("--- OUT-OF-SAMPLE (2023-2024) ---", df_test_clean)
     
-    # 3. Plot the results
+    # Plot the results
     fig, axes = plt.subplots(1, 2, figsize=(15, 5))
     
     df_train_clean[["buy_hold", "strategy"]].plot(
